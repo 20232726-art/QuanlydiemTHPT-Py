@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Học sinh - HTQL Điểm THPT</title>
+    <style>
+        /* --- CSS dùng chung (kế thừa layout chuẩn) --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; background-color: #f4f7f6; }
+
+        .sidebar { width: 250px; background-color: #2c3e50; color: white; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; padding: 20px 0; font-size: 20px; border-bottom: 1px solid #34495e; background-color: #1a252f; }
+        .sidebar a { padding: 15px 20px; color: #ecf0f1; text-decoration: none; font-size: 15px; border-bottom: 1px solid #34495e; transition: 0.3s; display: flex; align-items: center; gap: 10px; }
+        .sidebar a:hover, .sidebar a.active { background-color: #34495e; border-left: 5px solid #3498db; }
+        .logout-btn { margin-top: auto; background-color: #c0392b; }
+        .logout-btn:hover { background-color: #e74c3c; }
+
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; } /* hidden để bảng tự cuộn nếu dài */
+        .header { background-color: white; padding: 15px 30px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+        .header h3 { color: #333; font-size: 18px; }
+        .user-info { font-weight: 600; color: #e74c3c; }
+
+        /* --- CSS riêng cho trang Quản lý Học sinh --- */
+        .content-body { padding: 30px; overflow-y: auto; flex: 1; }
+        
+        .card { background-color: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        
+        /* Thanh công cụ (Toolbar) */
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        
+        .filter-group { display: flex; gap: 15px; }
+        .filter-group input, .filter-group select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; outline: none; }
+        .filter-group input:focus, .filter-group select:focus { border-color: #3498db; }
+        
+        .action-group { display: flex; gap: 10px; }
+        .btn { padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; display: flex; align-items: center; gap: 5px; transition: 0.3s; }
+        .btn-primary { background-color: #3498db; color: white; }
+        .btn-primary:hover { background-color: #2980b9; }
+        .btn-success { background-color: #27ae60; color: white; }
+        .btn-success:hover { background-color: #219653; }
+        
+        /* Bảng dữ liệu */
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th, td { border-bottom: 1px solid #eee; padding: 12px 15px; text-align: left; }
+        th { background-color: #f8f9fa; color: #333; font-weight: bold; font-size: 14px; }
+        tr:hover { background-color: #f1f2f6; }
+        
+        /* Nút thao tác trong bảng */
+        .btn-icon { background: none; border: none; cursor: pointer; font-size: 16px; margin-right: 5px; transition: 0.2s; }
+        .btn-edit:hover { color: #f39c12; }
+        .btn-delete:hover { color: #c0392b; }
+        
+        /* Phân trang (Pagination) */
+        .pagination { display: flex; justify-content: flex-end; align-items: center; margin-top: 20px; gap: 5px; }
+        .page-item { padding: 6px 12px; border: 1px solid #ddd; background-color: white; border-radius: 4px; cursor: pointer; text-decoration: none; color: #333; }
+        .page-item:hover { background-color: #eee; }
+        .page-item.active { background-color: #3498db; color: white; border-color: #3498db; }
+        
+        /* Trạng thái */
+        .status { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .status.active { background-color: #d4edda; color: #155724; }
+        .status.inactive { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>HTQL THPT</h2>
+        <a href="{{ url_for('admin_dashboard') }}">📊 Tổng quan hệ thống</a>
+        <a href="{{ url_for('admin_students') }}" class="active">🎓 Quản lý Học sinh</a>
+        <a href="{{ url_for('admin_teachers') }}">👨‍🏫 Quản lý Giáo viên</a>
+        <a href="{{ url_for('admin_categories') }}">📂 Quản lý Danh mục</a>
+        <a href="{{ url_for('admin_assignments') }}">⚙️ Phân công Giảng dạy</a>
+        <a href="{{ url_for('admin_reports') }}">📈 Báo cáo & Thống kê</a>
+        <a href="{{ url_for('logout') }}" class="logout-btn">🚪 Đăng xuất</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h3>Phân hệ Quản trị viên (Admin)</h3>
+            <div class="user-info">Xin chào, {{ session.user }}</div>
+        </div>
+
+        <div class="content-body">
+            <div class="card">
+                
+                <div class="toolbar">
+                    <div class="filter-group">
+                        <input type="text" placeholder="🔍 Nhập mã hoặc tên HS...">
+                        <select>
+                            <option value="">Tất cả các Khối</option>
+                            <option value="10">Khối 10</option>
+                            <option value="11">Khối 11</option>
+                            <option value="12">Khối 12</option>
+                        </select>
+                        <select>
+                            <option value="">Tất cả các Lớp</option>
+                            <option value="10a1">10A1</option>
+                            <option value="10a2">10A2</option>
+                            <option value="11b4">11B4</option>
+                        </select>
+                    </div>
+                    
+                    <div class="action-group">
+                        <button class="btn btn-success">📁 Import Excel</button>
+                        <a href="{{ url_for('admin_add_student') }}" class="btn btn-primary">➕ Thêm mới</a>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Mã HS</th>
+                                <th>Họ và Tên</th>
+                                <th>Ngày sinh</th>
+                                <th>Giới tính</th>
+                                <th>Lớp</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if students %}
+                                {% for student in students %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ student.StudentID }}</td>
+                                    <td>{{ student.FullName }}</td>
+                                    <td>{{ student.DateOfBirth }}</td>
+                                    <td>-</td>
+                                    <td>{{ student.ClassName }}</td>
+                                    <td><span class="status active">Đang học</span></td>
+                                    <td>
+                                        <a href="{{ url_for('admin_edit_student', student_id=student.StudentID) }}" class="btn-icon btn-edit" title="Sửa">✏️</a>
+                                        <form action="{{ url_for('admin_delete_student', student_id=student.StudentID) }}" method="POST" style="display:inline;">
+                                            <button type="submit" class="btn-icon btn-delete" title="Xóa" onclick="return confirm('Bạn có chắc muốn xóa học sinh này?');">🗑️</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" style="text-align: center; color: #7f8c8d;">Chưa có dữ liệu học sinh</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <a href="#" class="page-item">« Trước</a>
+                    <a href="#" class="page-item active">1</a>
+                    <a href="#" class="page-item">2</a>
+                    <a href="#" class="page-item">3</a>
+                    <a href="#" class="page-item">Sau »</a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

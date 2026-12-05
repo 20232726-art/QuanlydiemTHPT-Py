@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách học sinh - HTQL THPT</title>
+    <!-- Link FontAwesome để dùng icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Reset cơ bản */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; background-color: #f4f6f9; color: #333; height: 100vh; }
+
+        /* --- STYLING CHO SIDEBAR (Giống ảnh của bạn) --- */
+        .sidebar { width: 260px; background-color: #2c3e50; color: white; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 20px; text-align: center; background-color: #1a252f; font-size: 22px; font-weight: bold; border-bottom: 1px solid #34495e; }
+        .nav-menu { list-style: none; padding: 10px 0; }
+        .nav-item { padding: 15px 25px; transition: 0.3s; cursor: pointer; display: flex; align-items: center; color: #b8c7ce; text-decoration: none; }
+        .nav-item i { margin-right: 15px; width: 20px; text-align: center; font-size: 18px; }
+        .nav-item:hover, .nav-item.active { background-color: #34495e; color: white; border-left: 4px solid #3498db; }
+
+        /* Logout button */
+        .logout-btn { margin-top: auto; background-color: #c0392b; }
+        .logout-btn:hover { background-color: #e74c3c; }
+
+        /* --- STYLING CHO MAIN CONTENT --- */
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #e0e0e0; padding-bottom: 15px; }
+        .page-title { font-size: 24px; color: #2c3e50; font-weight: 600; }
+        
+        /* Box chứa bảng dữ liệu (Card style) */
+        .data-card { background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden; border-top: 4px solid #3498db; }
+        .card-header { padding: 15px 20px; background-color: #f8f9fa; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;}
+        .card-header h3 { font-size: 18px; color: #333; margin: 0; }
+        
+        /* Các nút bấm (Buttons) */
+        .btn { padding: 8px 16px; border-radius: 5px; border: none; cursor: pointer; font-weight: 500; font-size: 14px; text-decoration: none; display: inline-block; transition: 0.2s;}
+        .btn-back { background-color: #e2e8f0; color: #475569; }
+        .btn-back:hover { background-color: #cbd5e1; }
+        .btn-primary { background-color: #3498db; color: white; margin-left: 10px;}
+        .btn-primary:hover { background-color: #2980b9; }
+
+        /* --- STYLING CHO BẢNG (TABLE) --- */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        th { background-color: #f8f9fa; color: #495057; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+        tr:hover { background-color: #f5f7fa; }
+        td { font-size: 15px; color: #555; }
+        .gender-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .gender-nam { background-color: #e1f5fe; color: #0277bd; }
+        .gender-nu { background-color: #fce4ec; color: #c2185b; }
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">HTQL THPT</div>
+        <ul class="nav-menu">
+            <li><a href="{{ url_for('teacher_dashboard') }}" class="nav-item"><i class="fa-solid fa-chart-line"></i> Bảng tin chung</a></li>
+            <li><a href="{{ url_for('teacher_classes') }}" class="nav-item active"><i class="fa-solid fa-users-rectangle"></i> Danh sách Lớp</a></li>
+            <li><a href="{{ url_for('teacher_grades') }}" class="nav-item"><i class="fa-solid fa-pen-to-square"></i> Nhập điểm môn học</a></li>
+            <li><a href="{{ url_for('teacher_conduct') }}" class="nav-item"><i class="fa-solid fa-clipboard-check"></i> Đánh giá Hạnh kiểm</a></li>
+        </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        
+        <div class="page-header">
+            <h1 class="page-title">Danh sách học sinh - Lớp <span style="color: #3498db;">{{ class_id }}</span></h1>
+            <div>
+                <!-- Nút quay lại trang Danh sách lớp -->
+                <a href="{{ url_for('teacher_classes') }}" class="btn btn-back">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại
+                </a>
+                <!-- Nút mồi để chuẩn bị cho tính năng nhập điểm tiếp theo -->
+                <a href="{{ url_for('teacher_grades') }}?class_id={{ class_id }}" class="btn btn-primary">
+                    <i class="fa-solid fa-file-pen"></i> Nhập điểm lớp này
+                </a>
+            </div>
+        </div>
+
+        <div class="data-card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-list" style="margin-right: 8px; color: #7f8c8d;"></i> Sĩ số: {{ students|length }} học sinh</h3>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 50px;">STT</th>
+                        <th style="width: 150px;">Mã Học Sinh</th>
+                        <th>Họ và Tên</th>
+                        <th style="width: 120px;">Giới tính</th>
+                        <th style="width: 150px;">Ngày sinh</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- VÒNG LẶP JINJA2 ĐỔ DỮ LIỆU TỪ PYTHON VÀO HTML -->
+                    {% for student in students %}
+                    <tr>
+                        <td class="text-center">{{ loop.index }}</td> <!-- loop.index tự động đánh số 1, 2, 3... -->
+                        <td><strong>{{ student.StudentID }}</strong></td>
+                        <td>{{ student.FullName }}</td>
+                        <td>
+                            <!-- Đổi màu badge tùy theo giới tính Nam/Nữ -->
+                            {% if student.Gender == 'Nam' %}
+                                <span class="gender-badge gender-nam"><i class="fa-solid fa-mars"></i> Nam</span>
+                            {% else %}
+                                <span class="gender-badge gender-nu"><i class="fa-solid fa-venus"></i> Nữ</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ student.Birthday }}</td>
+                    </tr>
+                    {% else %}
+                    <!-- Nếu lớp chưa có học sinh nào thì hiện dòng này -->
+                    <tr>
+                        <td colspan="5" class="text-center" style="padding: 30px; color: #e74c3c;">
+                            <i class="fa-solid fa-circle-exclamation"></i> Lớp này hiện tại chưa có học sinh nào!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</body>
+</html>

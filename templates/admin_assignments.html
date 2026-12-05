@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân công Giảng dạy - HTQL Điểm THPT</title>
+    <style>
+        /* --- CSS dùng chung (kế thừa layout chuẩn) --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; background-color: #f4f7f6; }
+
+        .sidebar { width: 250px; background-color: #2c3e50; color: white; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; padding: 20px 0; font-size: 20px; border-bottom: 1px solid #34495e; background-color: #1a252f; }
+        .sidebar a { padding: 15px 20px; color: #ecf0f1; text-decoration: none; font-size: 15px; border-bottom: 1px solid #34495e; transition: 0.3s; display: flex; align-items: center; gap: 10px; }
+        .sidebar a:hover, .sidebar a.active { background-color: #34495e; border-left: 5px solid #3498db; }
+        .logout-btn { margin-top: auto; background-color: #c0392b; }
+        .logout-btn:hover { background-color: #e74c3c; }
+
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .header { background-color: white; padding: 15px 30px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+        .header h3 { color: #333; font-size: 18px; }
+        .user-info { font-weight: 600; color: #e74c3c; }
+
+        /* --- CSS riêng cho trang Phân công Giảng dạy --- */
+        .content-body { padding: 30px; overflow-y: auto; flex: 1; }
+        
+        /* Box Chọn Lớp (Filter Box) */
+        .select-class-box { background-color: white; padding: 20px 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 25px; display: flex; align-items: center; gap: 20px; border-left: 5px solid #f39c12; }
+        .select-class-box label { font-weight: bold; color: #34495e; font-size: 15px; }
+        .select-class-box select { padding: 10px 15px; border: 1px solid #ccc; border-radius: 4px; outline: none; min-width: 200px; font-size: 15px; }
+        .select-class-box select:focus { border-color: #3498db; }
+        .btn-load { padding: 10px 20px; background-color: #34495e; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-load:hover { background-color: #2c3e50; }
+
+        /* Vùng nội dung phân công */
+        .assignment-area { display: grid; grid-template-columns: 1fr; gap: 25px; }
+        
+        .card { background-color: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .card-header { font-size: 18px; font-weight: bold; color: #2c3e50; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #ecf0f1; display: flex; justify-content: space-between; align-items: center; }
+        
+        /* Form Chủ nhiệm */
+        .homeroom-form { display: flex; align-items: center; gap: 15px; background-color: #f8f9fa; padding: 15px; border-radius: 6px; border: 1px dashed #bdc3c7; margin-bottom: 25px; }
+        .homeroom-form label { font-weight: bold; color: #d35400; }
+        .homeroom-form select { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; outline: none; }
+        
+        /* Bảng gán môn học */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid #eee; padding: 12px 15px; text-align: left; vertical-align: middle; }
+        th { background-color: #f4f7f6; color: #333; font-weight: bold; font-size: 14px; }
+        
+        /* Select giáo viên trong bảng */
+        .select-teacher { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; outline: none; background-color: #fff; }
+        .select-teacher:focus { border-color: #3498db; box-shadow: 0 0 5px rgba(52, 152, 219, 0.3); }
+        .select-teacher.assigned { border-color: #2ecc71; background-color: #f4fdf8; font-weight: bold; color: #27ae60; }
+        .select-teacher.unassigned { border-color: #e74c3c; background-color: #fdf2f1; color: #c0392b; }
+
+        /* Nút Lưu Toàn bộ */
+        .btn-save-all { padding: 12px 25px; background-color: #27ae60; color: white; border: none; border-radius: 4px; font-weight: bold; font-size: 15px; cursor: pointer; transition: 0.3s; display: block; margin: 20px 0 0 auto; }
+        .btn-save-all:hover { background-color: #219653; box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3); }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>HTQL THPT</h2>
+        <a href="{{ url_for('admin_dashboard') }}">📊 Tổng quan hệ thống</a>
+        <a href="{{ url_for('admin_students') }}">🎓 Quản lý Học sinh</a>
+        <a href="{{ url_for('admin_teachers') }}">👨‍🏫 Quản lý Giáo viên</a>
+        <a href="{{ url_for('admin_categories') }}">📂 Quản lý Danh mục</a>
+        <a href="{{ url_for('admin_assignments') }}" class="active">⚙️ Phân công Giảng dạy</a>
+        <a href="{{ url_for('admin_reports') }}">📈 Báo cáo & Thống kê</a>
+        <a href="{{ url_for('logout') }}" class="logout-btn">🚪 Đăng xuất</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h3>Phân hệ Quản trị viên (Admin)</h3>
+            <div class="user-info">Xin chào, Quản trị hệ thống</div>
+        </div>
+
+        <div class="content-body">
+            
+                <form method="GET" class="select-class-box">
+                <label>Năm học:</label>
+                <select disabled>
+                    <option>2025 - 2026</option>
+                </select>
+
+                <label>Chọn Lớp học:</label>
+                <select name="class_id" onchange="this.form.submit()">
+                    {% for cls in classes %}
+                    <option value="{{ cls.ClassID }}" {% if cls.ClassID == class_id %}selected{% endif %}>Khối {{ cls.GradeLevel }} - Lớp {{ cls.ClassName }}</option>
+                    {% endfor %}
+                </select>
+
+                <button class="btn-load" type="submit">🔄 Tải dữ liệu phân công</button>
+            </form>
+
+            <div class="assignment-area">
+                <form method="POST" class="card">
+                    <input type="hidden" name="class_id" value="{{ class_id }}">
+
+                    {% if message %}
+                    <div style="color: #27ae60; margin-bottom: 15px; font-weight: bold;">{{ message }}</div>
+                    {% endif %}
+
+                    <div class="card-header">
+                        Chi tiết phân công: Lớp {{ class_name or 'Không xác định' }}
+                        <span style="font-size: 14px; font-weight: normal; color: #7f8c8d;">Sĩ số: {{ student_count }}</span>
+                    </div>
+
+                    <div class="homeroom-form">
+                        <label>👑 Giáo viên Chủ nhiệm:</label>
+                        <select name="homeroom_teacher_id">
+                            <option value="">-- Chưa phân công --</option>
+                            {% for teacher in teachers %}
+                            <option value="{{ teacher.TeacherID }}" {% if teacher.TeacherID == homeroom_teacher_id %}selected{% endif %}>{{ teacher.TeacherID }} - {{ teacher.FullName }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th width="5%">STT</th>
+                                <th width="25%">Môn học</th>
+                                <th width="15%">Số tiết/tuần</th>
+                                <th width="55%">Giáo viên phụ trách</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if subjects %}
+                                {% for subject in subjects %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td><strong>{{ subject.SubjectName }}</strong></td>
+                                    <td>{{ subject.Coefficient if subject.Coefficient else 'N/A' }}</td>
+                                    <td>
+                                        <select name="teacher_{{ subject.SubjectID }}" class="select-teacher {% if assignments.get(subject.SubjectID) %}assigned{% else %}unassigned{% endif %}">
+                                            <option value="">-- Chọn giáo viên --</option>
+                                            {% set candidate_teachers = subject_teachers.get(subject.SubjectID) %}
+                                            {% if candidate_teachers %}
+                                                {% for teacher in candidate_teachers %}
+                                                <option value="{{ teacher.TeacherID }}" {% if assignments.get(subject.SubjectID) == teacher.TeacherID %}selected{% endif %}>{{ teacher.TeacherID }} - {{ teacher.FullName }}</option>
+                                                {% endfor %}
+                                            {% else %}
+                                                {% for teacher in teachers %}
+                                                <option value="{{ teacher.TeacherID }}" {% if assignments.get(subject.SubjectID) == teacher.TeacherID %}selected{% endif %}>{{ teacher.TeacherID }} - {{ teacher.FullName }}</option>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: #7f8c8d;">Chưa có môn học để phân công.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+
+                    <button type="submit" class="btn-save-all">💾 Lưu Phân Công Lớp {{ class_name or '' }}</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - HTQL Điểm THPT</title>
+    <style>
+        /* Reset CSS cơ bản */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5; /* Màu nền xám nhạt đồng bộ với trang Dashboard */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        /* Khung đăng nhập */
+        .login-wrapper {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 40px 30px;
+        }
+        
+        /* Phần tiêu đề */
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-header h2 {
+            color: #2c3e50; /* Màu xanh đen đồng bộ với thanh menu bên trái */
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .login-header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        /* Các ô nhập liệu */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            color: #34495e;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+        
+        /* Tùy chọn Ghi nhớ / Quên mật khẩu */
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+        .options a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .options a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Nút đăng nhập */
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db; /* Xanh dương nổi bật */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-login:hover {
+            background-color: #2980b9;
+        }
+        
+        /* Phần chân trang (Footer) nhỏ */
+        .footer-text {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #95a5a6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-wrapper">
+        <div class="login-header">
+            <h2>Hệ Thống Quản Lý</h2>
+            <p>Trường Trung Học Phổ Thông</p>
+        </div>
+
+        <!-- Thông tin tài khoản demo -->
+        <div style="background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #3498db;">
+            <h4 style="color: #2c3e50; margin-bottom: 10px; font-size: 14px;">📋 Tài khoản demo để test:</h4>
+            <div style="font-size: 13px; color: #34495e;">
+                <strong>Admin:</strong> admin_tuyen / 123456<br>
+                <strong>Giáo viên:</strong> gv_anh_10 / 123456<br>
+                <strong>Học sinh:</strong> hs_10a1_01 / 123456
+            </div>
+        </div>
+
+        <form action="/login" method="POST">
+            {% if error %}
+            <div style="color: #c0392b; background-color: #f8d7da; padding: 12px; border-radius: 4px; margin-bottom: 20px; text-align: center; border: 1px solid #f5c6cb;">
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            <div class="input-group">
+                <label for="username">Tên đăng nhập / Mã định danh</label>
+                <input type="text" id="username" name="username" placeholder="Nhập tài khoản của bạn..." required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" name="password" placeholder="Nhập mật khẩu..." required>
+            </div>
+
+            <div class="options">
+                <label>
+                    <input type="checkbox"> Ghi nhớ đăng nhập
+                </label>
+                <a href="#">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="btn-login">Đăng Nhập</button>
+        </form>
+
+        <div class="footer-text">
+            © 2026 - Phân hệ dành cho Cán bộ, Giáo viên và Học sinh
+        </div>
+    </div>
+
+</body>
+</html>
